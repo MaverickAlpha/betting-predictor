@@ -71,7 +71,7 @@ function render() {
       const run = el('div', 'runner');
       const row = el('div', 'row');
       row.append(el('span', 'name', `${p.rank}. ${p.name}${p.barrier ? ' (' + p.barrier + ')' : ''}`));
-      row.append(el('span', 'odds', `$${Number(p.odds).toFixed(2)}`));
+      row.append(el('span', 'odds', p.odds ? `$${Number(p.odds).toFixed(2)}` : '–'));
       run.append(row);
       const bar = el('div', 'bar'), fill = document.createElement('i');
       fill.style.width = Math.min(100, p.confidence) + '%';
