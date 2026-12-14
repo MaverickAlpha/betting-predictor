@@ -44,8 +44,8 @@ def trifecta(win, first, second, third, rest=None):
 
 
 def trifecta_box(win, names, rest=None):
-    """Any order of three runners filling the first three places."""
-    return sum(finish_probability(list(p), win, rest) for p in permutations(names, 3))
+    """Any order of three runners filling the first three places (a name listed twice counts once)."""
+    return sum(finish_probability(list(p), win, rest) for p in permutations(dict.fromkeys(names), 3))
 
 
 def best_combinations(predictions, kind, top=3):

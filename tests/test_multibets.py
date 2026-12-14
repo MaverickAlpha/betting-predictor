@@ -37,6 +37,8 @@ class FinishProbabilityTests(_Fixtures):
     def test_a_runner_cannot_fill_two_places(self):
         self.assertEqual(exacta(self.WIN, 'A', 'A'), 0.0)
         self.assertEqual(trifecta(self.WIN, 'A', 'B', 'A'), 0.0)
+        # Listing A twice must not count the same finishing orders twice.
+        self.assertAlmostEqual(trifecta_box(self.WIN, ['A', 'B', 'C', 'A']), 1.0)
 
     def test_place_strength_changes_later_places_only(self):
         rest = {'A': 0.2, 'B': 0.2, 'C': 0.6}
