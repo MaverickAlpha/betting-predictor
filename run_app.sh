@@ -1,5 +1,5 @@
 #!/bin/bash
 
 # Launcher script for Betting Predictor
-cd /home/jay/betting_predictor
+cd "$(dirname "$0")"
 python3 betting_predictor.py

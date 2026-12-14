@@ -30,7 +30,7 @@ A sophisticated desktop application for analyzing Australian horse racing and gr
 ### 1. Install Dependencies
 
 ```bash
-cd /home/jay/betting_predictor
+cd betting-predictor
 pip install -r requirements.txt
 ```
 
@@ -156,6 +156,20 @@ This tool is for educational and analytical purposes. Always gamble responsibly 
 2. Subsequent scrapes use incremental updates
 3. Database grows ~0.5-1 MB per 100 races tracked
 4. Predictions improve with more historical data
+
+---
+
+## Mobile web view
+
+A phone-friendly, installable page lives in `docs/` and reads `docs/predictions.json`.
+
+```bash
+python3 load_sample_data.py   # or populate betting_data.db via the desktop app
+python3 export_json.py        # writes docs/predictions.json (top 3 per race)
+```
+
+Enable GitHub Pages (Settings -> Pages -> Deploy from branch -> `main` / `/docs`), open the URL in
+Safari, then Share -> Add to Home Screen. Re-run `export_json.py` and commit to refresh the data.
 
 ---
 

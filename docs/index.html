@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Race Tips">
+<meta name="theme-color" content="#0f172a">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.svg">
+<title>Race Tips</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px -apple-system, system-ui, sans-serif; background: #0f172a; color: #e2e8f0;
+         padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+  header { position: sticky; top: 0; background: #0f172acc; backdrop-filter: blur(8px); padding: 12px 16px; z-index: 1; }
+  h1 { margin: 0 0 8px; font-size: 20px; }
+  .filters { display: flex; gap: 8px; }
+  .filters button { flex: 1; padding: 10px; border: 0; border-radius: 10px; background: #1e293b; color: inherit; font-size: 15px; }
+  .filters button.on { background: #2563eb; }
+  .meta { font-size: 12px; color: #94a3b8; margin-top: 6px; }
+  main { padding: 8px 16px 32px; display: grid; gap: 12px; }
+  .card { background: #1e293b; border-radius: 14px; padding: 14px; }
+  .card h2 { margin: 0; font-size: 17px; }
+  .sub { color: #94a3b8; font-size: 13px; margin-bottom: 8px; }
+  .runner { padding: 8px 0; border-top: 1px solid #334155; }
+  .row { display: flex; justify-content: space-between; gap: 8px; }
+  .name { font-weight: 600; }
+  .odds { color: #fbbf24; font-variant-numeric: tabular-nums; }
+  .bar { height: 6px; background: #334155; border-radius: 3px; margin-top: 6px; overflow: hidden; }
+  .bar > i { display: block; height: 100%; background: #22c55e; }
+  .note { font-size: 12px; color: #94a3b8; margin-top: 4px; }
+  .empty { text-align: center; color: #94a3b8; padding: 40px 0; }
+  footer { padding: 0 16px 24px; font-size: 12px; color: #64748b; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Race Tips</h1>
+  <div class="filters" id="filters">
+    <button data-f="all" class="on">All</button>
+    <button data-f="horse">Horses</button>
+    <button data-f="greyhound">Greyhounds</button>
+  </div>
+  <div class="meta" id="meta"></div>
+</header>
+<main id="list"></main>
+<footer>Predictions are statistical estimates, not advice. Gamble responsibly. Gambling Help: 1800 858 858.</footer>
+<script>
+const list = document.getElementById('list');
+const meta = document.getElementById('meta');
+let races = [], filter = 'all';
+
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+
+function render() {
+  list.replaceChildren();
+  const shown = races.filter(r => filter === 'all' || r.type.toLowerCase().includes(filter));
+  if (!shown.length) { list.append(el('div', 'empty', 'No races to show.')); return; }
+  for (const r of shown) {
+    const card = el('div', 'card');
+    card.append(el('h2', '', `${r.track}${r.time ? ' · ' + r.time : ''}`));
+    card.append(el('div', 'sub', `${r.type} · ${r.distance}m · ${r.date} · ${r.field_size} runners`));
+    for (const p of r.top) {
+      const run = el('div', 'runner');
+      const row = el('div', 'row');
+      row.append(el('span', 'name', `${p.rank}. ${p.name}${p.barrier ? ' (' + p.barrier + ')' : ''}`));
+      row.append(el('span', 'odds', `$${Number(p.odds).toFixed(2)}`));
+      run.append(row);
+      const bar = el('div', 'bar'), fill = document.createElement('i');
+      fill.style.width = Math.min(100, p.confidence) + '%';
+      bar.append(fill); run.append(bar);
+      run.append(el('div', 'note', `${p.confidence}% confidence · ${p.momentum} · ${p.source === 'form' ? 'form data' : 'odds only'}`));
+      card.append(run);
+    }
+    list.append(card);
+  }
+}
+
+document.getElementById('filters').addEventListener('click', e => {
+  if (!e.target.dataset.f) return;
+  filter = e.target.dataset.f;
+  document.querySelectorAll('.filters button').forEach(b => b.classList.toggle('on', b === e.target));
+  render();
+});
+
+fetch('predictions.json', { cache: 'no-cache' })
+  .then(r => r.json())
+  .then(d => {
+    races = d.races;
+    meta.textContent = 'Updated ' + new Date(d.generated_at).toLocaleString();
+    render();
+  })
+  .catch(() => { list.append(el('div', 'empty', 'Could not load predictions.')); });
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
