@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-14T12:23:22+00:00",
+  "generated_at": "2026-12-14T13:48:31+00:00",
   "races": [
     {
       "id": "caulfield_r1",
@@ -43,7 +43,62 @@
           "momentum": "\u2192 +0%"
         }
       ],
-      "field_size": 3
+      "field_size": 3,
+      "multis": {
+        "quinella": [
+          {
+            "runners": [
+              "Dragon Fire",
+              "Night Vision"
+            ],
+            "probability": 50.8,
+            "fair_odds": 1.97
+          },
+          {
+            "runners": [
+              "Dragon Fire",
+              "Rapid Runner"
+            ],
+            "probability": 30.7,
+            "fair_odds": 3.25
+          },
+          {
+            "runners": [
+              "Night Vision",
+              "Rapid Runner"
+            ],
+            "probability": 18.5,
+            "fair_odds": 5.41
+          }
+        ],
+        "exacta": [
+          {
+            "runners": [
+              "Dragon Fire",
+              "Night Vision"
+            ],
+            "probability": 28.4,
+            "fair_odds": 3.52
+          },
+          {
+            "runners": [
+              "Night Vision",
+              "Dragon Fire"
+            ],
+            "probability": 22.3,
+            "fair_odds": 4.48
+          },
+          {
+            "runners": [
+              "Dragon Fire",
+              "Rapid Runner"
+            ],
+            "probability": 18.4,
+            "fair_odds": 5.44
+          }
+        ],
+        "trifecta": []
+      }
     },
     {
       "id": "flemington_r1",
@@ -87,7 +142,90 @@
           "momentum": "\u2192 +0%"
         }
       ],
-      "field_size": 5
+      "field_size": 5,
+      "multis": {
+        "quinella": [
+          {
+            "runners": [
+              "Flash Fire",
+              "Thunder Strike"
+            ],
+            "probability": 19.0,
+            "fair_odds": 5.28
+          },
+          {
+            "runners": [
+              "Flash Fire",
+              "Missile Maid"
+            ],
+            "probability": 14.3,
+            "fair_odds": 7.0
+          },
+          {
+            "runners": [
+              "Flash Fire",
+              "Golden Arrow"
+            ],
+            "probability": 13.3,
+            "fair_odds": 7.53
+          }
+        ],
+        "exacta": [
+          {
+            "runners": [
+              "Flash Fire",
+              "Thunder Strike"
+            ],
+            "probability": 10.1,
+            "fair_odds": 9.94
+          },
+          {
+            "runners": [
+              "Thunder Strike",
+              "Flash Fire"
+            ],
+            "probability": 8.9,
+            "fair_odds": 11.25
+          },
+          {
+            "runners": [
+              "Flash Fire",
+              "Missile Maid"
+            ],
+            "probability": 7.8,
+            "fair_odds": 12.82
+          }
+        ],
+        "trifecta": [
+          {
+            "runners": [
+              "Flash Fire",
+              "Thunder Strike",
+              "Missile Maid"
+            ],
+            "probability": 3.7,
+            "fair_odds": 26.93
+          },
+          {
+            "runners": [
+              "Flash Fire",
+              "Thunder Strike",
+              "Golden Arrow"
+            ],
+            "probability": 3.5,
+            "fair_odds": 28.79
+          },
+          {
+            "runners": [
+              "Flash Fire",
+              "Missile Maid",
+              "Thunder Strike"
+            ],
+            "probability": 3.4,
+            "fair_odds": 29.81
+          }
+        ]
+      }
     },
     {
       "id": "randwick_r2",
@@ -131,7 +269,62 @@
           "momentum": "\u2192 +0%"
         }
       ],
-      "field_size": 3
+      "field_size": 3,
+      "multis": {
+        "quinella": [
+          {
+            "runners": [
+              "Storm Cloud",
+              "Victory Lane"
+            ],
+            "probability": 41.2,
+            "fair_odds": 2.43
+          },
+          {
+            "runners": [
+              "Storm Cloud",
+              "Racing Ace"
+            ],
+            "probability": 30.9,
+            "fair_odds": 3.24
+          },
+          {
+            "runners": [
+              "Victory Lane",
+              "Racing Ace"
+            ],
+            "probability": 28.0,
+            "fair_odds": 3.58
+          }
+        ],
+        "exacta": [
+          {
+            "runners": [
+              "Storm Cloud",
+              "Victory Lane"
+            ],
+            "probability": 21.0,
+            "fair_odds": 4.75
+          },
+          {
+            "runners": [
+              "Victory Lane",
+              "Storm Cloud"
+            ],
+            "probability": 20.1,
+            "fair_odds": 4.96
+          },
+          {
+            "runners": [
+              "Storm Cloud",
+              "Racing Ace"
+            ],
+            "probability": 16.6,
+            "fair_odds": 6.03
+          }
+        ],
+        "trifecta": []
+      }
     },
     {
       "id": "moonee_r3",
@@ -175,7 +368,62 @@
           "momentum": "\u2192 +0%"
         }
       ],
-      "field_size": 3
+      "field_size": 3,
+      "multis": {
+        "quinella": [
+          {
+            "runners": [
+              "Royal Flush",
+              "Phantom Shadow"
+            ],
+            "probability": 48.2,
+            "fair_odds": 2.07
+          },
+          {
+            "runners": [
+              "Royal Flush",
+              "Midnight Express"
+            ],
+            "probability": 32.4,
+            "fair_odds": 3.09
+          },
+          {
+            "runners": [
+              "Phantom Shadow",
+              "Midnight Express"
+            ],
+            "probability": 19.4,
+            "fair_odds": 5.14
+          }
+        ],
+        "exacta": [
+          {
+            "runners": [
+              "Royal Flush",
+              "Phantom Shadow"
+            ],
+            "probability": 26.9,
+            "fair_odds": 3.71
+          },
+          {
+            "runners": [
+              "Phantom Shadow",
+              "Royal Flush"
+            ],
+            "probability": 21.3,
+            "fair_odds": 4.7
+          },
+          {
+            "runners": [
+              "Royal Flush",
+              "Midnight Express"
+            ],
+            "probability": 19.1,
+            "fair_odds": 5.24
+          }
+        ],
+        "trifecta": []
+      }
     },
     {
       "id": "ascot_r2",
@@ -219,7 +467,62 @@
           "momentum": "\u2192 +0%"
         }
       ],
-      "field_size": 3
+      "field_size": 3,
+      "multis": {
+        "quinella": [
+          {
+            "runners": [
+              "Blazing Star",
+              "Morning Glory"
+            ],
+            "probability": 43.0,
+            "fair_odds": 2.32
+          },
+          {
+            "runners": [
+              "Blazing Star",
+              "Sunset Ridge"
+            ],
+            "probability": 32.3,
+            "fair_odds": 3.09
+          },
+          {
+            "runners": [
+              "Morning Glory",
+              "Sunset Ridge"
+            ],
+            "probability": 24.6,
+            "fair_odds": 4.06
+          }
+        ],
+        "exacta": [
+          {
+            "runners": [
+              "Blazing Star",
+              "Morning Glory"
+            ],
+            "probability": 22.8,
+            "fair_odds": 4.38
+          },
+          {
+            "runners": [
+              "Morning Glory",
+              "Blazing Star"
+            ],
+            "probability": 20.2,
+            "fair_odds": 4.95
+          },
+          {
+            "runners": [
+              "Blazing Star",
+              "Sunset Ridge"
+            ],
+            "probability": 18.0,
+            "fair_odds": 5.57
+          }
+        ],
+        "trifecta": []
+      }
     },
     {
       "id": "sandy_g1",
@@ -263,7 +566,90 @@
           "momentum": "\u2192 +0%"
         }
       ],
-      "field_size": 5
+      "field_size": 5,
+      "multis": {
+        "quinella": [
+          {
+            "runners": [
+              "Blazing Comet",
+              "Lightning Bolt"
+            ],
+            "probability": 18.5,
+            "fair_odds": 5.41
+          },
+          {
+            "runners": [
+              "Blazing Comet",
+              "Silver Bullet"
+            ],
+            "probability": 15.1,
+            "fair_odds": 6.64
+          },
+          {
+            "runners": [
+              "Blazing Comet",
+              "Thunder King"
+            ],
+            "probability": 12.2,
+            "fair_odds": 8.22
+          }
+        ],
+        "exacta": [
+          {
+            "runners": [
+              "Blazing Comet",
+              "Lightning Bolt"
+            ],
+            "probability": 9.6,
+            "fair_odds": 10.4
+          },
+          {
+            "runners": [
+              "Lightning Bolt",
+              "Blazing Comet"
+            ],
+            "probability": 8.9,
+            "fair_odds": 11.26
+          },
+          {
+            "runners": [
+              "Blazing Comet",
+              "Silver Bullet"
+            ],
+            "probability": 8.0,
+            "fair_odds": 12.48
+          }
+        ],
+        "trifecta": [
+          {
+            "runners": [
+              "Blazing Comet",
+              "Lightning Bolt",
+              "Silver Bullet"
+            ],
+            "probability": 3.9,
+            "fair_odds": 25.39
+          },
+          {
+            "runners": [
+              "Blazing Comet",
+              "Silver Bullet",
+              "Lightning Bolt"
+            ],
+            "probability": 3.6,
+            "fair_odds": 27.47
+          },
+          {
+            "runners": [
+              "Lightning Bolt",
+              "Blazing Comet",
+              "Silver Bullet"
+            ],
+            "probability": 3.6,
+            "fair_odds": 27.48
+          }
+        ]
+      }
     },
     {
       "id": "mb_g2",
@@ -307,7 +693,62 @@
           "momentum": "\u2192 +0%"
         }
       ],
-      "field_size": 3
+      "field_size": 3,
+      "multis": {
+        "quinella": [
+          {
+            "runners": [
+              "Speedy Paws",
+              "Rocket Man"
+            ],
+            "probability": 45.1,
+            "fair_odds": 2.22
+          },
+          {
+            "runners": [
+              "Speedy Paws",
+              "Flying Fox"
+            ],
+            "probability": 33.6,
+            "fair_odds": 2.98
+          },
+          {
+            "runners": [
+              "Rocket Man",
+              "Flying Fox"
+            ],
+            "probability": 21.3,
+            "fair_odds": 4.69
+          }
+        ],
+        "exacta": [
+          {
+            "runners": [
+              "Speedy Paws",
+              "Rocket Man"
+            ],
+            "probability": 24.9,
+            "fair_odds": 4.02
+          },
+          {
+            "runners": [
+              "Rocket Man",
+              "Speedy Paws"
+            ],
+            "probability": 20.3,
+            "fair_odds": 4.94
+          },
+          {
+            "runners": [
+              "Speedy Paws",
+              "Flying Fox"
+            ],
+            "probability": 19.3,
+            "fair_odds": 5.18
+          }
+        ],
+        "trifecta": []
+      }
     },
     {
       "id": "wg_g3",
@@ -351,7 +792,90 @@
           "momentum": "\u2192 +0%"
         }
       ],
-      "field_size": 4
+      "field_size": 4,
+      "multis": {
+        "quinella": [
+          {
+            "runners": [
+              "Velocity King",
+              "Storm Runner"
+            ],
+            "probability": 31.2,
+            "fair_odds": 3.2
+          },
+          {
+            "runners": [
+              "Velocity King",
+              "Midnight Chase"
+            ],
+            "probability": 18.5,
+            "fair_odds": 5.39
+          },
+          {
+            "runners": [
+              "Velocity King",
+              "Swift Current"
+            ],
+            "probability": 16.3,
+            "fair_odds": 6.12
+          }
+        ],
+        "exacta": [
+          {
+            "runners": [
+              "Velocity King",
+              "Storm Runner"
+            ],
+            "probability": 16.4,
+            "fair_odds": 6.09
+          },
+          {
+            "runners": [
+              "Storm Runner",
+              "Velocity King"
+            ],
+            "probability": 14.8,
+            "fair_odds": 6.75
+          },
+          {
+            "runners": [
+              "Velocity King",
+              "Midnight Chase"
+            ],
+            "probability": 10.4,
+            "fair_odds": 9.62
+          }
+        ],
+        "trifecta": [
+          {
+            "runners": [
+              "Velocity King",
+              "Storm Runner",
+              "Midnight Chase"
+            ],
+            "probability": 8.7,
+            "fair_odds": 11.51
+          },
+          {
+            "runners": [
+              "Storm Runner",
+              "Velocity King",
+              "Midnight Chase"
+            ],
+            "probability": 7.8,
+            "fair_odds": 12.77
+          },
+          {
+            "runners": [
+              "Velocity King",
+              "Storm Runner",
+              "Swift Current"
+            ],
+            "probability": 7.7,
+            "fair_odds": 12.92
+          }
+        ]
+      }
     },
     {
       "id": "lg_g4",
@@ -395,7 +919,62 @@
           "momentum": "\u2192 +0%"
         }
       ],
-      "field_size": 3
+      "field_size": 3,
+      "multis": {
+        "quinella": [
+          {
+            "runners": [
+              "Mountain Peak",
+              "Ocean Wave"
+            ],
+            "probability": 44.5,
+            "fair_odds": 2.25
+          },
+          {
+            "runners": [
+              "Mountain Peak",
+              "Desert Wind"
+            ],
+            "probability": 33.0,
+            "fair_odds": 3.03
+          },
+          {
+            "runners": [
+              "Ocean Wave",
+              "Desert Wind"
+            ],
+            "probability": 22.5,
+            "fair_odds": 4.44
+          }
+        ],
+        "exacta": [
+          {
+            "runners": [
+              "Mountain Peak",
+              "Ocean Wave"
+            ],
+            "probability": 24.2,
+            "fair_odds": 4.14
+          },
+          {
+            "runners": [
+              "Ocean Wave",
+              "Mountain Peak"
+            ],
+            "probability": 20.4,
+            "fair_odds": 4.91
+          },
+          {
+            "runners": [
+              "Mountain Peak",
+              "Desert Wind"
+            ],
+            "probability": 18.7,
+            "fair_odds": 5.34
+          }
+        ],
+        "trifecta": []
+      }
     }
   ]
 }
