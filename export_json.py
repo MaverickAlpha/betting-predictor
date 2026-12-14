@@ -52,7 +52,7 @@ def build_export(db_path):
                 'rank': i + 1,
                 'name': p['name'],
                 'barrier': p['barrier'],
-                'odds': p['odds'],
+                'odds': by_name[p['name']].get('odds') or None,
                 'confidence': p['score_pct'],
                 'source': 'form' if p['form'] else 'odds',
                 'jockey': by_name[p['name']].get('jockey'),

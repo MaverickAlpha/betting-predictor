@@ -83,10 +83,25 @@ class BettingDatabase:
     def add_competitor(self, race_id, name, comp_type, barrier, odds, position, win, place, jockey, trainer):
         conn = sqlite3.connect(self.db_path)
         c = conn.cursor()
-        c.execute('''INSERT INTO competitors 
-                     (race_id, competitor_name, competitor_type, barrier, odds, finishing_position, win, place, jockey_name, trainer_name)
-                     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)''',
-                 (race_id, name, comp_type, barrier, odds, position, win, place, jockey, trainer))
+        # A runner already saved for this race (the race was scraped again) is refreshed in place
+        # instead of getting a second row. Missing details never erase known ones, and any
+        # recorded result (position, win, place) is left alone. Rows called "Unknown" with no
+        # barrier (the scraper's placeholders) can't be told apart, so each one is added.
+        updated = 0
+        if not (name == 'Unknown' and barrier is None):
+            c.execute('''UPDATE competitors
+                         SET barrier = COALESCE(?, barrier),
+                             odds = COALESCE(?, odds),
+                             jockey_name = COALESCE(NULLIF(?, 'Unknown'), jockey_name),
+                             trainer_name = COALESCE(NULLIF(?, 'Unknown'), trainer_name)
+                         WHERE race_id = ? AND competitor_name = ?''',
+                     (barrier, odds, jockey, trainer, race_id, name))
+            updated = c.rowcount
+        if updated == 0:
+            c.execute('''INSERT INTO competitors 
+                         (race_id, competitor_name, competitor_type, barrier, odds, finishing_position, win, place, jockey_name, trainer_name)
+                         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)''',
+                     (race_id, name, comp_type, barrier, odds, position, win, place, jockey, trainer))
         conn.commit()
         conn.close()
     
