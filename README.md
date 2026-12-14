@@ -104,6 +104,7 @@ Scores are normalised to add up to 100% across the field, which gives each runne
 - **Distance** uses the row that covers today's race distance, not the distance the runner has raced most.
 - **Momentum** - score x1.10 if the last-10 win % beats the 12-month rate by 5+ points, x0.92 if it trails by 5+.
 - **Box 1 bonus** - +5 points, greyhounds only.
+- **Repeated rows** - a runner saved more than once (same name and barrier, e.g. after scraping a race again) counts once, using its latest row and odds.
 - With no form data anywhere in the race, the score is just the market's implied probability.
 
 Top 3 highest-scoring competitors are recommended for each race.

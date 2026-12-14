@@ -122,6 +122,28 @@ class CalculatePredictionsTests(unittest.TestCase):
     def test_empty_field_returns_nothing(self):
         self.assertEqual(self.analyzer.calculate_predictions([]), [])
 
+    def test_rescraped_runners_count_once_with_their_latest_odds(self):
+        # A race saved twice leaves two rows per runner; the second save has A's newer price.
+        first = [runner('A', 3.0, barrier=1), runner('B', 4.0, barrier=2), runner('C', 6.0, barrier=3)]
+        second = [runner('A', 2.5, barrier=1), runner('B', 4.0, barrier=2), runner('C', 6.0, barrier=3)]
+        saved_twice = self.analyzer.calculate_predictions(first + second)
+        saved_once = self.analyzer.calculate_predictions(second)
+        self.assertEqual([p['name'] for p in saved_twice], [p['name'] for p in saved_once])
+        for twice, once in zip(saved_twice, saved_once):
+            self.assertAlmostEqual(twice['win_probability'], once['win_probability'])
+        self.assertAlmostEqual(sum(p['win_probability'] for p in saved_twice), 1.0)
+        self.assertEqual(next(p for p in saved_twice if p['name'] == 'A')['odds'], 2.5)
+
+    def test_same_name_on_different_barriers_is_not_a_repeat(self):
+        preds = self.analyzer.calculate_predictions(
+            [runner('Unknown', 3.0, barrier=1), runner('Unknown', 4.0, barrier=2)])
+        self.assertEqual(len(preds), 2)
+
+    def test_unusable_barriers_do_not_break_the_field(self):
+        preds = self.analyzer.calculate_predictions(
+            [runner('A', 2.0, barrier=float('inf')), runner('B', 3.0, barrier='x'), runner('C', 4.0, barrier=None)])
+        self.assertEqual(len(preds), 3)
+
 
 if __name__ == '__main__':
     unittest.main()

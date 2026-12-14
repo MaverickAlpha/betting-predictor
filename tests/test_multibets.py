@@ -90,14 +90,36 @@ class ReportTests(unittest.TestCase):
         self.assertEqual(self.report([{'name': 'A', 'odds': 2.5}]), '')
 
 
+class SharedNameTests(unittest.TestCase):
+    """Two runners with one name (the scraper's "Unknown" placeholder) are still two runners."""
+
+    def preds(self):
+        comps = [{'name': 'Unknown', 'barrier': 1, 'odds': 2.5}, {'name': 'Unknown', 'barrier': 2, 'odds': 4.0},
+                 {'name': 'C', 'barrier': 3, 'odds': 6.0}, {'name': 'D', 'barrier': 4, 'odds': 9.0}]
+        return RacingAnalyzer(None).calculate_predictions(comps)
+
+    def test_every_finishing_order_is_counted_once(self):
+        preds = self.preds()
+        self.assertEqual(len(preds), 4)
+        for kind, count in (('quinella', 6), ('exacta', 12), ('trifecta', 24)):
+            combos = best_combinations(preds, kind, top=100)
+            self.assertEqual(len(combos), count)
+            self.assertAlmostEqual(sum(c['probability'] for c in combos), 1.0)
+
+    def test_cover_bet_stakes_each_runner_with_the_name(self):
+        text = '\n'.join(report_lines(self.preds()))
+        self.assertEqual(text.count('Unknown $'), 2)
+
+
 class DutchTests(unittest.TestCase):
     def test_equal_returns_and_fair_price_has_no_edge(self):
         preds = [{'name': 'A', 'odds': 2.0, 'win_probability': 0.5},
                  {'name': 'B', 'odds': 4.0, 'win_probability': 0.25}]
-        result = dutch(preds, ['A', 'B'], total_stake=100.0)
-        self.assertAlmostEqual(sum(result['stakes'].values()), 100.0)
-        self.assertAlmostEqual(result['stakes']['A'] * 2.0, result['payout'])
-        self.assertAlmostEqual(result['stakes']['B'] * 4.0, result['payout'])
+        result = dutch(preds, total_stake=100.0)
+        stake_a, stake_b = result['stakes']
+        self.assertAlmostEqual(stake_a + stake_b, 100.0)
+        self.assertAlmostEqual(stake_a * 2.0, result['payout'])
+        self.assertAlmostEqual(stake_b * 4.0, result['payout'])
         self.assertAlmostEqual(result['expected_return'], 0.0)
         # Equal returns mean the bet only pays for itself when the runners' implied chances (0.5 + 0.25) land.
         self.assertAlmostEqual(result['break_even'], 0.75)

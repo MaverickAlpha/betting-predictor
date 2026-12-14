@@ -22,7 +22,7 @@ _NO_FORM = {'recent': 0.0, 'momentum': 0.0, 'distance': 0.0, 'condition': 0.0,
 def _to_int(value):
     try:
         return int(value)
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         return None
 
 
@@ -39,6 +39,17 @@ def _rows(form, key):
     """The (label, row) pairs under form[key], or nothing if it is absent or malformed."""
     rows = form.get(key)
     return list(rows.items()) if isinstance(rows, dict) else []
+
+
+def _distinct_runners(competitors):
+    """One entry per runner: rows sharing a name and barrier (a race saved twice) count once.
+
+    The latest row wins, since it carries the newest odds, and keeps the runner's first position.
+    """
+    latest = {}
+    for comp in competitors:
+        latest[(str(comp['name']), _to_int(comp.get('barrier')))] = comp
+    return list(latest.values())
 
 
 def _shrink(rate, starts, prior):
@@ -164,6 +175,7 @@ class RacingAnalyzer:
 
         distance (metres, e.g. 1200 or '1200m') selects the matching distance row;
         race_type ('Greyhound', ...) enables greyhound-only adjustments.
+        Rows repeating a runner (same name and barrier) are collapsed into the latest one.
 
         Scoring weights (sum = 1.0):
           recent form (last 10) 0.30  — strongest predictor, horses in form win more
@@ -185,7 +197,7 @@ class RacingAnalyzer:
         Each prediction also carries win_probability (the normalised score, 0-1) and
         place_strength (blend of win probability and place rate) for multibets.py.
         """
-        comps = [c for c in race_competitors if c.get('name')]
+        comps = _distinct_runners(c for c in race_competitors if c.get('name'))
         if not comps:
             return []
         prior = 100.0 / len(comps)  # field-average win rate (%)

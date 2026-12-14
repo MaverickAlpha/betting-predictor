@@ -53,18 +53,20 @@ def best_combinations(predictions, kind, top=3):
     two-runner race (certain by definition) is not offered.
     """
     size = KINDS[kind]
-    names = [p['name'] for p in predictions]
-    win = {p['name']: p['win_probability'] for p in predictions}
-    rest = {p['name']: p['place_strength'] for p in predictions}
-    if len(names) <= size:
+    if len(predictions) <= size:
         return []
+    # Keyed by position, not name, so runners sharing a name are never merged or paired together.
+    slots = range(len(predictions))
+    win = {i: p['win_probability'] for i, p in enumerate(predictions)}
+    rest = {i: p['place_strength'] for i, p in enumerate(predictions)}
 
     if kind == 'quinella':
-        scored = [(c, quinella(win, *c, rest=rest)) for c in combinations(names, 2)]
+        scored = [(c, quinella(win, *c, rest=rest)) for c in combinations(slots, 2)]
     else:
-        scored = [(c, finish_probability(list(c), win, rest)) for c in permutations(names, size)]
+        scored = [(c, finish_probability(list(c), win, rest)) for c in permutations(slots, size)]
     scored.sort(key=lambda item: item[1], reverse=True)
-    return [{'runners': list(c), 'probability': p, 'fair_odds': 1.0 / p if p > 0 else None}
+    return [{'runners': [predictions[i]['name'] for i in c], 'probability': p,
+             'fair_odds': 1.0 / p if p > 0 else None}
             for c, p in scored[:top]]
 
 
@@ -73,19 +75,19 @@ def summary(predictions, top=3):
     return {kind: best_combinations(predictions, kind, top) for kind in KINDS}
 
 
-def dutch(predictions, names, total_stake=100.0):
-    """Equal-return stakes for backing several runners to win the same race.
+def dutch(runners, total_stake=100.0):
+    """Equal-return stakes for backing several runners (prediction dicts) to win the same race.
 
-    break_even is the chance that one of them must win for the bet to pay for itself
-    (the sum of their implied probabilities, so it includes the bookmaker's margin).
+    `stakes` lines up with `runners`. break_even is the chance that one of them must win
+    for the bet to pay for itself (the sum of their implied probabilities, so it includes
+    the bookmaker's margin).
     """
-    by_name = {p['name']: p for p in predictions}
-    inverse = {n: 1.0 / by_name[n]['odds'] for n in names}
-    denominator = sum(inverse.values())
+    inverse = [1.0 / p['odds'] for p in runners]
+    denominator = sum(inverse)
     payout = total_stake / denominator
-    win_probability = sum(by_name[n]['win_probability'] for n in names)
+    win_probability = sum(p['win_probability'] for p in runners)
     return {
-        'stakes': {n: total_stake * inverse[n] / denominator for n in names},
+        'stakes': [total_stake * share / denominator for share in inverse],
         'payout': payout,
         'break_even': denominator,
         'win_probability': win_probability,
@@ -115,8 +117,8 @@ def report_lines(predictions, top=3, stake=100.0):
     cover = predictions[:3]
     # Dutching needs real prices; the analyzer fills in a placeholder when odds are missing.
     if len(cover) >= 2 and all(p.get('has_odds') for p in cover):
-        d = dutch(predictions, [p['name'] for p in cover], stake)
-        split = ', '.join(f'{n} ${s:.2f}' for n, s in d['stakes'].items())
+        d = dutch(cover, stake)
+        split = ', '.join(f"{p['name']} ${s:.2f}" for p, s in zip(cover, d['stakes']))
         lines.append(f'  Cover the top {len(cover)} to win (${stake:.0f}, equal return): {split}')
         lines.append(f"    pays ${d['payout']:.2f} if one wins; it breaks even at a "
                      f"{d['break_even'] * 100:.1f}% chance, the model says {d['win_probability'] * 100:.1f}%")
