@@ -101,10 +101,10 @@ Scores are normalised to add up to 100% across the field, which gives each runne
 
 - **Small samples are discounted.** Every win rate is pulled towards the field average (100% ÷ runners) by `SHRINK_STARTS` (20) pseudo-starts, so a 1-for-1 debut is not read as a 100% runner.
 - **Missing form** - a runner with no form in a field that otherwise has it is scored with the field-average form plus its own odds. Unknown track condition, barrier or distance fall back to the runner's own career rate.
-- **Distance** uses the row that covers today's race distance, not the distance the runner has raced most.
+- **Distance** uses the row that covers today's race distance, not the distance the runner has raced most. The live scraper does not report the race distance, so scraped races use the runner's career rate for this part; it only applies where a distance is known (for example the sample data).
 - **Momentum** - score x1.10 if the last-10 win % beats the 12-month rate by 5+ points, x0.92 if it trails by 5+.
 - **Box 1 bonus** - +5 points, greyhounds only.
-- **Repeated rows** - a runner saved more than once (same name and barrier, e.g. after scraping a race again) counts once, using its latest row and odds.
+- **Repeated rows** - a runner saved more than once (same name and barrier, e.g. after scraping a race again) counts once, using its latest row and odds. Runners named "Unknown" with no barrier can't be told apart, so they are kept separate.
 - With no form data anywhere in the race, the score is just the market's implied probability.
 
 Top 3 highest-scoring competitors are recommended for each race.
@@ -113,7 +113,7 @@ Top 3 highest-scoring competitors are recommended for each race.
 
 `multibets.py` turns the win probabilities into quinella, exacta and trifecta probabilities with the Harville model: the winner is drawn in proportion to win probability, then 2nd and 3rd from the runners left. A runner that places more often than it wins gets a bigger share of the 2nd/3rd places (`place_strength` is half win probability, half shrunk place rate; `PLACE_WEIGHT` sets the split).
 
-Each combination shows its probability and a **fair price** (1 ÷ probability) to compare with the dividend on offer. The Analysis tab and the mobile page list the three likeliest of each, and the Analysis tab adds an equal-return "cover the top 3 to win" split with its break-even chance. A combination is only shown when at least one runner is left out of it.
+Each combination shows its probability and a **fair price** (1 ÷ probability) to compare with the dividend on offer. The Analysis tab and the mobile page list the three likeliest of each, and the Analysis tab adds an equal-return "cover the top 3 to win" split with its break-even chance. A combination, or the cover bet, is only shown when at least one runner is left out of it.
 
 These are model estimates and have **not** been checked against real results (the repo has none). In a synthetic simulation - 25,000 races of 6-8 runners, bookmaker odds = true chance plus noise and margin, form stats sampled from the true chances - the current scoring picked the exact quinella 16.3% of the time, against 13.5% for the previous scoring and 16.8% for the market's own implied probabilities (exacta 8.5% / 7.2% / 9.1%, trifecta 2.7% / 2.2% / 3.1%). Treat the numbers as a guide, not an edge.
 
@@ -189,6 +189,9 @@ python3 export_json.py        # writes docs/predictions.json (top 3 per race + l
 
 Enable GitHub Pages (Settings -> Pages -> Deploy from branch -> `main` / `/docs`), open the URL in
 Safari, then Share -> Add to Home Screen. Re-run `export_json.py` and commit to refresh the data.
+
+The page is built from the saved database, which keeps odds and barriers but not form stats, so its
+picks and combinations come from the odds alone. The desktop Analysis tab also uses form when the live scrape has it.
 
 ## Tests
 

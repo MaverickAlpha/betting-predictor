@@ -35,21 +35,37 @@ def _num(value, default=None):
     return number if math.isfinite(number) else default
 
 
+def _pct(value):
+    """A percentage as a float limited to 0-100, or None when missing or not a number."""
+    number = _num(value)
+    return None if number is None else min(max(number, 0.0), 100.0)
+
+
 def _rows(form, key):
     """The (label, row) pairs under form[key], or nothing if it is absent or malformed."""
     rows = form.get(key)
     return list(rows.items()) if isinstance(rows, dict) else []
 
 
-def _distinct_runners(competitors):
+def distinct_runners(competitors):
     """One entry per runner: rows sharing a name and barrier (a race saved twice) count once.
 
     The latest row wins, since it carries the newest odds, and keeps the runner's first position.
+    Rows named "Unknown" (the scraper's placeholder) with no barrier cannot be told apart,
+    so they are never merged.
     """
     latest = {}
-    for comp in competitors:
-        latest[(str(comp['name']), _to_int(comp.get('barrier')))] = comp
+    for position, comp in enumerate(competitors):
+        name, barrier = str(comp['name']), _to_int(comp.get('barrier'))
+        key = position if name == 'Unknown' and barrier is None else (name, barrier)
+        latest[key] = comp
     return list(latest.values())
+
+
+def _form_dict(comp):
+    """The runner's form_stats when it is a dict; anything else counts as no form."""
+    form = comp.get('form_stats')
+    return form if isinstance(form, dict) else {}
 
 
 def _shrink(rate, starts, prior):
@@ -62,7 +78,7 @@ def _shrink(rate, starts, prior):
 
 def _stat_rate(stat, prior, key='win_rate'):
     """Shrunk rate of one form_stats row, or `prior` when the row is missing."""
-    rate = _num(stat.get(key)) if isinstance(stat, dict) else None
+    rate = _pct(stat.get(key)) if isinstance(stat, dict) else None
     if rate is None:
         return prior
     return _shrink(rate, stat.get('starts'), prior)
@@ -103,7 +119,7 @@ def _form_features(form, comp, prior, track_condition, distance):
 
     # Momentum is measured against the raw 12-month rate, so equal raw rates give exactly 0.
     last_12m = form.get('last_12m')
-    raw_12m = _num(last_12m.get('win_rate')) if isinstance(last_12m, dict) else None
+    raw_12m = _pct(last_12m.get('win_rate')) if isinstance(last_12m, dict) else None
     baseline = career_win if raw_12m is None else raw_12m
     momentum = _stat_rate(form.get('last_10'), baseline) - baseline
 
@@ -197,14 +213,15 @@ class RacingAnalyzer:
         Each prediction also carries win_probability (the normalised score, 0-1) and
         place_strength (blend of win probability and place rate) for multibets.py.
         """
-        comps = _distinct_runners(c for c in race_competitors if c.get('name'))
+        comps = distinct_runners(c for c in race_competitors if c.get('name'))
         if not comps:
             return []
         prior = 100.0 / len(comps)  # field-average win rate (%)
         greyhound = 'greyhound' in (race_type or '').lower()
 
-        feats = [_form_features(c['form_stats'], c, prior, track_condition, distance)
-                 if c.get('form_stats') else None for c in comps]
+        forms = [_form_dict(c) for c in comps]
+        feats = [_form_features(form, c, prior, track_condition, distance) if form else None
+                 for c, form in zip(comps, forms)]
         with_form = [f for f in feats if f]
         field_avg = None
         if with_form:
@@ -213,14 +230,13 @@ class RacingAnalyzer:
 
         predictions = []
 
-        for comp, feat in zip(comps, feats):
+        for comp, form, feat in zip(comps, forms, feats):
             comp_name = comp['name']
 
             raw_odds = _num(comp.get('odds'), 0.0)
             odds = raw_odds if raw_odds > 0 else 10.0  # placeholder price for a runner with no odds
             implied_prob = 100.0 / odds
 
-            form = comp.get('form_stats') or {}
             source = '📊 Form' if form else '📉 Odds only'
 
             f = feat or field_avg or _NO_FORM
@@ -258,7 +274,8 @@ class RacingAnalyzer:
             else:
                 momentum_label = f'→ {round(momentum):+d}%'
 
-            career = form.get('career') or {}
+            career = form.get('career')
+            career = career if isinstance(career, dict) else {}
             predictions.append({
                 'name': comp_name,
                 'barrier': comp.get('barrier', '?'),

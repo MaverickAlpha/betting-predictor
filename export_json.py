@@ -25,7 +25,7 @@ def load_races(db_path):
     for race in races:
         rows = conn.execute(
             'SELECT competitor_name, barrier, odds, jockey_name, trainer_name '
-            'FROM competitors WHERE race_id = ? AND COALESCE(is_scratched, 0) = 0',
+            'FROM competitors WHERE race_id = ? AND COALESCE(is_scratched, 0) = 0 ORDER BY id',
             (race['race_id'],))
         race['runners'] = [{'name': r['competitor_name'], 'barrier': r['barrier'],
                             'odds': r['odds'], 'jockey': r['jockey_name'],

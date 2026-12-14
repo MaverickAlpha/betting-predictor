@@ -90,6 +90,10 @@ class CalculatePredictionsTests(unittest.TestCase):
         self.assertGreater(king['place_strength'], king['win_probability'])
         self.assertLess(win_only['place_strength'], win_only['win_probability'])
         self.assertAlmostEqual(sum(p['place_strength'] for p in preds.values()), 1.0)
+        # Place rate alone must not move the win probability.
+        same_wins = self.predict([runner('High', 8.0, form(5, place=70)), runner('Low', 8.0, form(5, place=10))])
+        self.assertAlmostEqual(same_wins['High']['win_probability'], same_wins['Low']['win_probability'])
+        self.assertGreater(same_wins['High']['place_strength'], same_wins['Low']['place_strength'])
 
     def test_missing_starts_leaves_rate_unshrunk(self):
         preds = self.predict([runner('A', 4.0, {'career': {'win_rate': 30.0}}), runner('B', 4.0)])
@@ -143,6 +147,27 @@ class CalculatePredictionsTests(unittest.TestCase):
         preds = self.analyzer.calculate_predictions(
             [runner('A', 2.0, barrier=float('inf')), runner('B', 3.0, barrier='x'), runner('C', 4.0, barrier=None)])
         self.assertEqual(len(preds), 3)
+
+    def test_unidentifiable_placeholder_runners_are_never_merged(self):
+        preds = self.analyzer.calculate_predictions(
+            [runner('Unknown', 3.0, barrier=None), runner('Unknown', 4.0, barrier=None), runner('A', 5.0)])
+        self.assertEqual(len(preds), 3)
+
+    def test_malformed_form_data_is_treated_as_no_form(self):
+        for bad in ('oops', ['career'], {'career': 'oops'}, {'career': ['x'], 'last_10': 5}):
+            preds = self.predict([runner('Bad', 3.0, bad), runner('A', 4.0, form(10)), runner('B', 5.0, form(10))])
+            self.assertEqual(len(preds), 3)
+            self.assertAlmostEqual(sum(p['win_probability'] for p in preds.values()), 1.0)
+
+    def test_out_of_range_rates_are_limited_to_0_100(self):
+        def probabilities(rate):
+            preds = self.predict([runner('X', 20.0, form(rate, rate, last_10=rate)),
+                                  runner('A', 4.0, form(10)), runner('B', 5.0, form(10))])
+            return {name: p['win_probability'] for name, p in preds.items()}
+
+        self.assertEqual(probabilities(250), probabilities(100))
+        self.assertEqual(probabilities(-90), probabilities(0))
+        self.assertTrue(all(p >= 0 for p in probabilities(-90).values()))
 
 
 if __name__ == '__main__':

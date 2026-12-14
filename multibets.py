@@ -18,6 +18,8 @@ def finish_probability(order, win, rest=None):
     rest: {name: strength} used for 2nd place onwards (defaults to `win`).
     """
     rest = rest or win
+    if len(set(order)) != len(order):
+        return 0.0  # a runner cannot fill two places
     remaining = sum(rest.values())
     prob = win[order[0]]
     for previous, name in zip(order, order[1:]):
@@ -115,8 +117,9 @@ def report_lines(predictions, top=3, stake=100.0):
             lines.append(f"    {joiner.join(combo['runners'])}  -  "
                          f"{combo['probability'] * 100:.1f}%  (fair {fair})")
     cover = predictions[:3]
-    # Dutching needs real prices; the analyzer fills in a placeholder when odds are missing.
-    if len(cover) >= 2 and all(p.get('has_odds') for p in cover):
+    # Dutching needs real prices (the analyzer fills in a placeholder when odds are missing),
+    # and backing every runner in the race is not a bet.
+    if 2 <= len(cover) < len(predictions) and all(p.get('has_odds') for p in cover):
         d = dutch(cover, stake)
         split = ', '.join(f"{p['name']} ${s:.2f}" for p, s in zip(cover, d['stakes']))
         lines.append(f'  Cover the top {len(cover)} to win (${stake:.0f}, equal return): {split}')

@@ -1,4 +1,5 @@
 import os
+import re
 import sys
 import unittest
 
@@ -33,6 +34,10 @@ class FinishProbabilityTests(_Fixtures):
     def test_three_runner_field_box_is_certain(self):
         self.assertAlmostEqual(trifecta_box(self.WIN, ['A', 'B', 'C']), 1.0)
 
+    def test_a_runner_cannot_fill_two_places(self):
+        self.assertEqual(exacta(self.WIN, 'A', 'A'), 0.0)
+        self.assertEqual(trifecta(self.WIN, 'A', 'B', 'A'), 0.0)
+
     def test_place_strength_changes_later_places_only(self):
         rest = {'A': 0.2, 'B': 0.2, 'C': 0.6}
         self.assertGreater(exacta(self.WIN, 'A', 'C', rest), exacta(self.WIN, 'A', 'C'))
@@ -52,7 +57,8 @@ class CombinationTests(_Fixtures):
             probs = [c['probability'] for c in combos]
             self.assertEqual(probs, sorted(probs, reverse=True))
             self.assertTrue(all(len(c['runners']) == size for c in combos))
-            self.assertAlmostEqual(combos[0]['fair_odds'], 1 / probs[0])
+            for combo in combos:
+                self.assertAlmostEqual(combo['fair_odds'], 1 / combo['probability'])
 
     def test_favourites_make_the_best_quinella(self):
         self.assertEqual(set(best_combinations(self.preds(), 'quinella', 1)[0]['runners']), {'A', 'B'})
@@ -83,6 +89,11 @@ class ReportTests(unittest.TestCase):
         self.assertIn('Trifecta', text)
         self.assertNotIn('Cover the top', text)
 
+    def test_cover_bet_never_backs_the_whole_field(self):
+        text = self.report([{'name': n, 'odds': o} for n, o in (('A', 2.5), ('B', 4.0), ('C', 6.0))])
+        self.assertIn('Quinella', text)
+        self.assertNotIn('Cover the top', text)
+
     def test_two_runner_report_is_empty(self):
         self.assertEqual(self.report([{'name': 'A', 'odds': 2.5}, {'name': 'B', 'odds': 3.0}]), '')
 
@@ -107,8 +118,11 @@ class SharedNameTests(unittest.TestCase):
             self.assertAlmostEqual(sum(c['probability'] for c in combos), 1.0)
 
     def test_cover_bet_stakes_each_runner_with_the_name(self):
+        # The top three by odds are Unknown ($2.50), Unknown ($4.00) and C ($6.00); stakes are proportional to 1/odds.
         text = '\n'.join(report_lines(self.preds()))
-        self.assertEqual(text.count('Unknown $'), 2)
+        shares = [1 / 2.5, 1 / 4.0, 1 / 6.0]
+        expected = [f'{100 * s / sum(shares):.2f}' for s in shares[:2]]
+        self.assertEqual(re.findall(r'Unknown \$(\d+\.\d\d)', text), expected)
 
 
 class DutchTests(unittest.TestCase):
