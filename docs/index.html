@@ -32,6 +32,11 @@
   .bar > i { display: block; height: 100%; background: #22c55e; }
   .note { font-size: 12px; color: #94a3b8; margin-top: 4px; }
   .empty { text-align: center; color: #94a3b8; padding: 40px 0; }
+  .multis { margin-top: 8px; border-top: 1px solid #334155; padding-top: 8px; }
+  .multis summary { font-weight: 600; padding: 4px 0; }
+  .multis .kind { margin-top: 8px; font-size: 13px; color: #94a3b8; }
+  .multis .row { font-size: 14px; padding: 2px 0; }
+  .multis .odds { flex-shrink: 0; white-space: nowrap; }
   footer { padding: 0 16px 24px; font-size: 12px; color: #64748b; }
 </style>
 </head>
@@ -78,6 +83,24 @@ function render() {
       bar.append(fill); run.append(bar);
       run.append(el('div', 'note', `${p.confidence}% confidence · ${p.momentum} · ${p.source === 'form' ? 'form data' : 'odds only'}`));
       card.append(run);
+    }
+    const multis = r.multis || {};
+    const kinds = [['quinella', 'Quinella (either order)', ' + '], ['exacta', 'Exacta (in order)', ' > '],
+                   ['trifecta', 'Trifecta (in order)', ' > ']].filter(([k]) => (multis[k] || []).length);
+    if (kinds.length) {
+      const box = el('details', 'multis');
+      box.append(el('summary', '', 'Same-race combos'));
+      for (const [k, label, join] of kinds) {
+        box.append(el('div', 'kind', label));
+        for (const c of multis[k]) {
+          const row = el('div', 'row');
+          row.append(el('span', '', c.runners.join(join)));
+          row.append(el('span', 'odds', `${Number(c.probability).toFixed(1)}%${c.fair_odds ? ' · $' + Number(c.fair_odds).toFixed(2) : ''}`));
+          box.append(row);
+        }
+      }
+      box.append(el('div', 'note', 'Model estimates. Fair price = 1 ÷ probability; it is not a bookmaker price.'));
+      card.append(box);
     }
     list.append(card);
   }
