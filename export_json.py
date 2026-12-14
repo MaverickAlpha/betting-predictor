@@ -9,6 +9,7 @@ import os
 import sqlite3
 from datetime import datetime, timezone
 
+import multibets
 from analyzer import RacingAnalyzer
 from database import BettingDatabase
 
@@ -24,7 +25,7 @@ def load_races(db_path):
     for race in races:
         rows = conn.execute(
             'SELECT competitor_name, barrier, odds, jockey_name, trainer_name '
-            'FROM competitors WHERE race_id = ? AND COALESCE(is_scratched, 0) = 0',
+            'FROM competitors WHERE race_id = ? AND COALESCE(is_scratched, 0) = 0 ORDER BY id',
             (race['race_id'],))
         race['runners'] = [{'name': r['competitor_name'], 'barrier': r['barrier'],
                             'odds': r['odds'], 'jockey': r['jockey_name'],
@@ -39,7 +40,8 @@ def build_export(db_path):
     for race in load_races(db_path):
         if not race['runners']:
             continue
-        preds = analyzer.calculate_predictions(race['runners'])
+        preds = analyzer.calculate_predictions(
+            race['runners'], distance=race['distance'], race_type=race['race_type'])
         by_name = {r['name']: r for r in race['runners']}
         out.append({
             'id': race['race_id'],
@@ -60,6 +62,11 @@ def build_export(db_path):
                 'momentum': p['breakdown']['momentum_label'],
             } for i, p in enumerate(preds[:TOP_N])],
             'field_size': len(preds),
+            'multis': {kind: [{'runners': c['runners'],
+                               'probability': round(c['probability'] * 100, 1),
+                               'fair_odds': round(c['fair_odds'], 2) if c['fair_odds'] else None}
+                              for c in combos]
+                       for kind, combos in multibets.summary(preds, TOP_N).items()},
         })
     return {'generated_at': datetime.now(timezone.utc).isoformat(timespec='seconds'),
             'races': out}

@@ -11,7 +11,8 @@ from PyQt5.QtGui import QColor, QPalette
 
 from scraper import AustralianBettingScraper
 from database import BettingDatabase
-from analyzer import RacingAnalyzer
+from analyzer import RacingAnalyzer, distinct_runners
+import multibets
 
 
 class ScraperThread(QThread):
@@ -384,8 +385,9 @@ class BettingPredictorApp(QMainWindow):
             c.execute('SELECT race_id, race_type, distance, date, race_time FROM races')
             self.current_races = []
             for race_id, rtype, dist, date, rtime in c.fetchall():
-                c.execute('SELECT competitor_name, barrier, odds FROM competitors WHERE race_id=?', (race_id,))
-                comps = [{'name': n, 'barrier': b, 'odds': o or 10.0} for n, b, o in c.fetchall()]
+                c.execute('SELECT competitor_name, barrier, odds FROM competitors WHERE race_id=? ORDER BY id', (race_id,))
+                # A race saved more than once leaves repeat rows; count each runner once, at its latest odds.
+                comps = distinct_runners([{'name': n, 'barrier': b, 'odds': o or 10.0} for n, b, o in c.fetchall()])
                 self.current_races.append({'title': race_id, 'type': rtype or 'Horse Racing',
                                            'distance': dist or 0, 'time': rtime or '', 'track': race_id,
                                            'competitors': comps})
@@ -454,7 +456,7 @@ class BettingPredictorApp(QMainWindow):
                 comps = race.get('competitors', [])
                 if not comps:
                     continue
-                preds = self.analyzer.calculate_predictions(comps)
+                preds = self._race_predictions(race)
                 row = self.races_table.rowCount()
                 self.races_table.insertRow(row)
                 self._race_row_map[row] = race
@@ -496,7 +498,7 @@ class BettingPredictorApp(QMainWindow):
 
         for race in small_field_races:
             comps = race.get('competitors', [])
-            preds = self.analyzer.calculate_predictions(comps)
+            preds = self._race_predictions(race)
             row = self.small_field_table.rowCount()
             self.small_field_table.insertRow(row)
             self._small_field_row_map[row] = race
@@ -558,9 +560,16 @@ class BettingPredictorApp(QMainWindow):
             self._show_god_mode_race(race)
             self.tabs.setCurrentIndex(3)
 
+    def _race_predictions(self, race):
+        """Predictions for one race, using its distance and type for the form lookups."""
+        return self.analyzer.calculate_predictions(
+            race.get('competitors', []),
+            distance=race.get('distance'),
+            race_type=race.get('type', ''))
+
     def _show_race_analysis(self, race):
         comps = race.get('competitors', [])
-        preds = self.analyzer.calculate_predictions(comps)
+        preds = self._race_predictions(race)
         lines = [f"{'='*60}", f"  {race.get('title','?')}",
                  f"  {race.get('type','?')}  |  {race.get('time','?')}  |  {race.get('track','?')}",
                  f"{'='*60}", f"  Runners: {len(comps)}", "", "  TOP PREDICTIONS:"]
@@ -581,6 +590,7 @@ class BettingPredictorApp(QMainWindow):
                               f"Career:{bd.get('career',0):.1f}%")
             else:
                 lines.append(f"     WIN: ${p['odds']:.2f}  Market: {p['implied_probability']:.1f}%  Score: {p['score_pct']:.1f}%")
+        lines += multibets.report_lines(preds)
         # Calculate normalised win % for each runner (strips out bookmaker margin)
         sorted_comps = sorted(comps, key=lambda x: x.get('odds') or 999)
         total_implied = sum((1 / c['odds']) for c in sorted_comps if c.get('odds') and c['odds'] > 0)
@@ -592,7 +602,7 @@ class BettingPredictorApp(QMainWindow):
             lines.append(f"  {'#':>3} {'Name':<25} {'Barr':<5} {'WIN':<10} {'PLACE':<10} {'WIN %':>6}  {'Mkt %':>6}")
         lines.append(f"  {'-'*90}")
         # Build all predictions for full runner list
-        all_preds = {p['name']: p for p in self.analyzer.calculate_predictions(comps)}
+        all_preds = {p['name']: p for p in preds}
         for c in sorted_comps:
             win_odds = c.get('odds')
             plc_odds = c.get('place_odds')
@@ -601,6 +611,9 @@ class BettingPredictorApp(QMainWindow):
             raw_pct = (1 / win_odds * 100) if win_odds and win_odds > 0 else 0
             norm_pct = (raw_pct / (total_implied * 100) * 100) if total_implied > 0 else 0
             pred = all_preds.get(c.get('name',''), {})
+            # The scraper passes a missing number or barrier through as None, which can't be padded.
+            runner_no = c.get('number') or '?'
+            barrier = c.get('barrier') or '?'
             if has_form_stats:
                 score = pred.get('score_pct', 0)
                 bd = pred.get('breakdown', {})
@@ -609,15 +622,15 @@ class BettingPredictorApp(QMainWindow):
                 score_str = f"{score:>7.1f}%" if score else f"{'—':>8}"
                 recent_str = f"{recent_w:>8.1f}%" if recent_w else f"{'—':>9}"
                 lines.append(
-                    f"  #{c.get('number','?'):>2} {c.get('name','?'):<25} "
-                    f"B{c.get('barrier','?'):<4} {win:<10} {plc:<10} "
+                    f"  #{runner_no:>2} {c.get('name','?'):<25} "
+                    f"B{barrier:<4} {win:<10} {plc:<10} "
                     f"{norm_pct:>5.1f}%  {score_str}  {recent_str}  {momentum_label:>9}"
                 )
             else:
                 pct_bar = '█' * int(norm_pct / 5)
                 lines.append(
-                    f"  #{c.get('number','?'):>2} {c.get('name','?'):<25} "
-                    f"B{c.get('barrier','?'):<4} {win:<10} {plc:<10} "
+                    f"  #{runner_no:>2} {c.get('name','?'):<25} "
+                    f"B{barrier:<4} {win:<10} {plc:<10} "
                     f"{raw_pct:>5.1f}%  {norm_pct:>5.1f}%  {pct_bar}"
                 )
         lines.append(f"  {'-'*80}")
@@ -709,7 +722,7 @@ class BettingPredictorApp(QMainWindow):
         self.god_table.setSortingEnabled(False)
         self.god_table.setRowCount(0)
         comps = race.get('competitors', [])
-        all_preds = {p['name']: p for p in self.analyzer.calculate_predictions(comps)}
+        all_preds = {p['name']: p for p in self._race_predictions(race)}
         for comp in comps:
             row = self.god_table.rowCount()
             self.god_table.insertRow(row)
@@ -838,7 +851,7 @@ class BettingPredictorApp(QMainWindow):
                 comps = race.get('competitors', [])
                 if not comps:
                     continue
-                preds = self.analyzer.calculate_predictions(comps)
+                preds = self._race_predictions(race)
                 pred_names = [p['name'] for p in preds]
                 race_title = race.get('title', '')
                 race_time  = race.get('time', '')

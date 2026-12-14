@@ -15,9 +15,9 @@ A sophisticated desktop application for analyzing Australian horse racing and gr
 - Analyzes 500m+ short/long distance performance
 
 ✅ **Predictive Algorithm**
-- Combines historical win%, place%, and implied odds probability
-- Weighted scoring system (40% historical win, 30% place, 30% implied odds)
-- Ranks top 3 candidates for each race
+- Blends recent form, market odds, distance, track condition, barrier and career win rates (weights in "How Predictions Work")
+- Discounts small samples and scores missing form as an average runner rather than rewarding or punishing it
+- Ranks top 3 candidates for each race, plus the likeliest quinella, exacta and trifecta
 
 ✅ **Desktop GUI**
 - PyQt5 interface optimized for Kali Linux
@@ -85,18 +85,37 @@ python3 betting_predictor.py
 
 ## How Predictions Work
 
-The app calculates a **Combined Score** for each competitor:
+When form stats are available, each runner gets a **Combined Score** (`analyzer.py`):
 
-```
-Combined Score = (Win% × 0.40) + (Place% × 0.30) + (Implied Odds Probability × 0.30)
-```
+| Input | Weight |
+|---|---|
+| Recent form (win % over the last 10 starts) | 0.30 |
+| Market (implied probability, 1 ÷ odds) | 0.25 |
+| Win % at today's distance | 0.15 |
+| Win % in today's track condition | 0.10 |
+| Win % from today's barrier/box | 0.10 |
+| Career win % | 0.05 |
+| Win % after similar spells | 0.05 |
 
-**Components:**
-- **Win %**: Historical percentage of races won
-- **Place %**: Historical percentage of races placed (top 3)
-- **Implied Odds Probability**: 1/odds × 100 (market prediction)
+Scores are normalised to add up to 100% across the field, which gives each runner's **win probability**.
+
+- **Small samples are discounted.** Every win rate is pulled towards the field average (100% ÷ runners) by `SHRINK_STARTS` (20) pseudo-starts, so a 1-for-1 debut is not read as a 100% runner.
+- **Missing form** - a runner with no form in a field that otherwise has it is scored with the field-average form plus its own odds. Unknown track condition, barrier or distance fall back to the runner's own career rate.
+- **Distance** uses the row that covers today's race distance, not the distance the runner has raced most. The live scraper does not report the race distance, so scraped races use the runner's career rate for this part; it only applies where a distance is known (for example the sample data).
+- **Momentum** - score x1.10 if the last-10 win % beats the 12-month rate by 5+ points, x0.92 if it trails by 5+.
+- **Box 1 bonus** - +5 points, greyhounds only.
+- **Repeated rows** - a runner saved more than once (same name and barrier, e.g. after scraping a race again) counts once, using its latest row and odds. Runners named "Unknown" with no barrier can't be told apart, so they are kept separate.
+- With no form data anywhere in the race, the score is just the market's implied probability.
 
 Top 3 highest-scoring competitors are recommended for each race.
+
+### Same-race multi-bets
+
+`multibets.py` turns the win probabilities into quinella, exacta and trifecta probabilities with the Harville model: the winner is drawn in proportion to win probability, then 2nd and 3rd from the runners left. A runner that places more often than it wins gets a bigger share of the 2nd/3rd places (`place_strength` is half win probability, half shrunk place rate; `PLACE_WEIGHT` sets the split).
+
+Each combination shows its probability and a **fair price** (1 ÷ probability) to compare with the dividend on offer. The Analysis tab and the mobile page list the three likeliest of each, and the Analysis tab adds an equal-return "cover the top 3 to win" split with its break-even chance. A combination, or the cover bet, is only shown when at least one runner is left out of it.
+
+These are model estimates and have **not** been checked against real results (the repo has none). In a synthetic simulation - 25,000 races of 6-8 runners, bookmaker odds = true chance plus noise and margin, form stats sampled from the true chances - the current scoring picked the exact quinella 16.3% of the time, against 13.5% for the previous scoring and 16.8% for the market's own implied probabilities (exacta 8.5% / 7.2% / 9.1%, trifecta 2.7% / 2.2% / 3.1%). Treat the numbers as a guide, not an edge.
 
 ## Database Structure
 
@@ -142,7 +161,7 @@ pip install PyQt5 beautifulsoup4 selenium requests webdriver-manager pandas
 
 Edit `betting_predictor.py` to customize:
 
-- **Prediction weights** (line 187-193): Adjust win%, place%, odds percentages
+- **Prediction weights**: the scoring weights are in `calculate_predictions` in `analyzer.py`; `SHRINK_STARTS`, `PLACE_WEIGHT` and `BOX1_GREYHOUND_BONUS` are constants at the top of that file
 - **Number of races** (line 147): Change `races[:20]` to scrape more/fewer races
 - **Top performers count** (line 154): Change limit in `get_top_performers(20)`
 
@@ -165,11 +184,20 @@ A phone-friendly, installable page lives in `docs/` and reads `docs/predictions.
 
 ```bash
 python3 load_sample_data.py   # or populate betting_data.db via the desktop app
-python3 export_json.py        # writes docs/predictions.json (top 3 per race)
+python3 export_json.py        # writes docs/predictions.json (top 3 per race + likeliest quinella/exacta/trifecta)
 ```
 
 Enable GitHub Pages (Settings -> Pages -> Deploy from branch -> `main` / `/docs`), open the URL in
 Safari, then Share -> Add to Home Screen. Re-run `export_json.py` and commit to refresh the data.
+
+The page is built from the saved database, which keeps odds and barriers but not form stats, so its
+picks and combinations come from the odds alone. The desktop Analysis tab also uses form when the live scrape has it.
+
+## Tests
+
+```bash
+python3 -m unittest discover -s tests
+```
 
 ---
 
