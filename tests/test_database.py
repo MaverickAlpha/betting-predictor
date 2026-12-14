@@ -47,6 +47,16 @@ class AddCompetitorTests(unittest.TestCase):
         self.save('B', barrier=2)
         self.assertEqual([r[0] for r in self.rows()], ['A', 'B'])
 
+    def test_placeholder_runners_are_all_saved(self):
+        for odds in (2.5, 4.0, 6.0):
+            self.save('Unknown', barrier=None, odds=odds)
+        self.assertEqual([r[2] for r in self.rows()], [2.5, 4.0, 6.0])
+
+    def test_unknown_runner_with_a_barrier_is_still_refreshed(self):
+        self.save('Unknown', barrier=3, odds=4.0)
+        self.save('Unknown', barrier=3, odds=3.0)
+        self.assertEqual([(r[1], r[2]) for r in self.rows()], [(3, 3.0)])
+
 
 if __name__ == '__main__':
     unittest.main()
