@@ -1,0 +1,401 @@
+{
+  "generated_at": "2026-12-14T12:16:18+00:00",
+  "races": [
+    {
+      "id": "caulfield_r1",
+      "track": "Caulfield",
+      "type": "Horse Racing",
+      "distance": 1000,
+      "date": "2026-03-24",
+      "time": "12:15",
+      "top": [
+        {
+          "rank": 1,
+          "name": "Dragon Fire",
+          "barrier": 1,
+          "odds": 2.9,
+          "confidence": 46.8,
+          "source": "odds",
+          "jockey": "Zac Purton",
+          "trainer": "Darren Weir",
+          "momentum": "\u2192 +0%"
+        },
+        {
+          "rank": 2,
+          "name": "Night Vision",
+          "barrier": 3,
+          "odds": 4.2,
+          "confidence": 32.3,
+          "source": "odds",
+          "jockey": "Brian Morley",
+          "trainer": "Mick Price",
+          "momentum": "\u2192 +0%"
+        },
+        {
+          "rank": 3,
+          "name": "Rapid Runner",
+          "barrier": 2,
+          "odds": 6.5,
+          "confidence": 20.9,
+          "source": "odds",
+          "jockey": "Mark Zahra",
+          "trainer": "Robert Smerdon",
+          "momentum": "\u2192 +0%"
+        }
+      ],
+      "field_size": 3
+    },
+    {
+      "id": "flemington_r1",
+      "track": "Flemington",
+      "type": "Horse Racing",
+      "distance": 1200,
+      "date": "2026-03-24",
+      "time": "13:30",
+      "top": [
+        {
+          "rank": 1,
+          "name": "Flash Fire",
+          "barrier": 3,
+          "odds": 3.2,
+          "confidence": 31.2,
+          "source": "odds",
+          "jockey": "Hugh Bowman",
+          "trainer": "Gai Waterhouse",
+          "momentum": "\u2192 +0%"
+        },
+        {
+          "rank": 2,
+          "name": "Thunder Strike",
+          "barrier": 1,
+          "odds": 4.5,
+          "confidence": 22.2,
+          "source": "odds",
+          "jockey": "James McDonald",
+          "trainer": "Chris Waller",
+          "momentum": "\u2192 +0%"
+        },
+        {
+          "rank": 3,
+          "name": "Missile Maid",
+          "barrier": 2,
+          "odds": 5.8,
+          "confidence": 17.2,
+          "source": "odds",
+          "jockey": "Damien Oliver",
+          "trainer": "Darren Weir",
+          "momentum": "\u2192 +0%"
+        }
+      ],
+      "field_size": 5
+    },
+    {
+      "id": "randwick_r2",
+      "track": "Randwick",
+      "type": "Horse Racing",
+      "distance": 1600,
+      "date": "2026-03-24",
+      "time": "14:45",
+      "top": [
+        {
+          "rank": 1,
+          "name": "Storm Cloud",
+          "barrier": 1,
+          "odds": 3.8,
+          "confidence": 37.6,
+          "source": "odds",
+          "jockey": "James McDonald",
+          "trainer": "Chris Waller",
+          "momentum": "\u2192 +0%"
+        },
+        {
+          "rank": 2,
+          "name": "Victory Lane",
+          "barrier": 3,
+          "odds": 4.1,
+          "confidence": 34.9,
+          "source": "odds",
+          "jockey": "Hugh Bowman",
+          "trainer": "John Hawkes",
+          "momentum": "\u2192 +0%"
+        },
+        {
+          "rank": 3,
+          "name": "Racing Ace",
+          "barrier": 2,
+          "odds": 5.2,
+          "confidence": 27.5,
+          "source": "odds",
+          "jockey": "Damien Oliver",
+          "trainer": "Darren Weir",
+          "momentum": "\u2192 +0%"
+        }
+      ],
+      "field_size": 3
+    },
+    {
+      "id": "moonee_r3",
+      "track": "Moonee Valley",
+      "type": "Horse Racing",
+      "distance": 1400,
+      "date": "2026-03-24",
+      "time": "15:30",
+      "top": [
+        {
+          "rank": 1,
+          "name": "Royal Flush",
+          "barrier": 2,
+          "odds": 3.5,
+          "confidence": 46.0,
+          "source": "odds",
+          "jockey": "Thomas Marquardt",
+          "trainer": "Archie Alexander",
+          "momentum": "\u2192 +0%"
+        },
+        {
+          "rank": 2,
+          "name": "Phantom Shadow",
+          "barrier": 1,
+          "odds": 5.1,
+          "confidence": 31.6,
+          "source": "odds",
+          "jockey": "Craig Williams",
+          "trainer": "Darren Weir",
+          "momentum": "\u2192 +0%"
+        },
+        {
+          "rank": 3,
+          "name": "Midnight Express",
+          "barrier": 3,
+          "odds": 7.2,
+          "confidence": 22.4,
+          "source": "odds",
+          "jockey": "Damien Oliver",
+          "trainer": "Gai Waterhouse",
+          "momentum": "\u2192 +0%"
+        }
+      ],
+      "field_size": 3
+    },
+    {
+      "id": "ascot_r2",
+      "track": "Ascot",
+      "type": "Horse Racing",
+      "distance": 1200,
+      "date": "2026-03-24",
+      "time": "16:45",
+      "top": [
+        {
+          "rank": 1,
+          "name": "Blazing Star",
+          "barrier": 2,
+          "odds": 3.9,
+          "confidence": 40.8,
+          "source": "odds",
+          "jockey": "Shaun McGruddy",
+          "trainer": "Stephen Miller",
+          "momentum": "\u2192 +0%"
+        },
+        {
+          "rank": 2,
+          "name": "Morning Glory",
+          "barrier": 1,
+          "odds": 4.8,
+          "confidence": 33.1,
+          "source": "odds",
+          "jockey": "Mitchell Gill",
+          "trainer": "Grant Cox",
+          "momentum": "\u2192 +0%"
+        },
+        {
+          "rank": 3,
+          "name": "Sunset Ridge",
+          "barrier": 3,
+          "odds": 6.1,
+          "confidence": 26.1,
+          "source": "odds",
+          "jockey": "Jarrod Todd",
+          "trainer": "Peter Chapple",
+          "momentum": "\u2192 +0%"
+        }
+      ],
+      "field_size": 3
+    },
+    {
+      "id": "sandy_g1",
+      "track": "Sandown Park",
+      "type": "Greyhound",
+      "distance": 500,
+      "date": "2026-03-24",
+      "time": "18:15",
+      "top": [
+        {
+          "rank": 1,
+          "name": "Blazing Comet",
+          "barrier": 3,
+          "odds": 2.8,
+          "confidence": 29.2,
+          "source": "odds",
+          "jockey": null,
+          "trainer": "Sarah Mitchell",
+          "momentum": "\u2192 +0%"
+        },
+        {
+          "rank": 2,
+          "name": "Lightning Bolt",
+          "barrier": 1,
+          "odds": 3.5,
+          "confidence": 23.3,
+          "source": "odds",
+          "jockey": null,
+          "trainer": "Tony Thompson",
+          "momentum": "\u2192 +0%"
+        },
+        {
+          "rank": 3,
+          "name": "Silver Bullet",
+          "barrier": 2,
+          "odds": 4.2,
+          "confidence": 19.5,
+          "source": "odds",
+          "jockey": null,
+          "trainer": "David Harris",
+          "momentum": "\u2192 +0%"
+        }
+      ],
+      "field_size": 5
+    },
+    {
+      "id": "mb_g2",
+      "track": "Melbourne Park",
+      "type": "Greyhound",
+      "distance": 700,
+      "date": "2026-03-24",
+      "time": "19:45",
+      "top": [
+        {
+          "rank": 1,
+          "name": "Speedy Paws",
+          "barrier": 2,
+          "odds": 3.2,
+          "confidence": 44.2,
+          "source": "odds",
+          "jockey": null,
+          "trainer": "Lucy Brown",
+          "momentum": "\u2192 +0%"
+        },
+        {
+          "rank": 2,
+          "name": "Rocket Man",
+          "barrier": 1,
+          "odds": 4.5,
+          "confidence": 31.4,
+          "source": "odds",
+          "jockey": null,
+          "trainer": "Mark Wilson",
+          "momentum": "\u2192 +0%"
+        },
+        {
+          "rank": 3,
+          "name": "Flying Fox",
+          "barrier": 3,
+          "odds": 5.8,
+          "confidence": 24.4,
+          "source": "odds",
+          "jockey": null,
+          "trainer": "James White",
+          "momentum": "\u2192 +0%"
+        }
+      ],
+      "field_size": 3
+    },
+    {
+      "id": "wg_g3",
+      "track": "Wentworth Park",
+      "type": "Greyhound",
+      "distance": 600,
+      "date": "2026-03-24",
+      "time": "20:15",
+      "top": [
+        {
+          "rank": 1,
+          "name": "Velocity King",
+          "barrier": 4,
+          "odds": 2.5,
+          "confidence": 36.1,
+          "source": "odds",
+          "jockey": null,
+          "trainer": "Chris Tucker",
+          "momentum": "\u2192 +0%"
+        },
+        {
+          "rank": 2,
+          "name": "Storm Runner",
+          "barrier": 1,
+          "odds": 3.1,
+          "confidence": 29.1,
+          "source": "odds",
+          "jockey": null,
+          "trainer": "Bob Smith",
+          "momentum": "\u2192 +0%"
+        },
+        {
+          "rank": 3,
+          "name": "Midnight Chase",
+          "barrier": 3,
+          "odds": 4.9,
+          "confidence": 18.4,
+          "source": "odds",
+          "jockey": null,
+          "trainer": "Neil Brown",
+          "momentum": "\u2192 +0%"
+        }
+      ],
+      "field_size": 4
+    },
+    {
+      "id": "lg_g4",
+      "track": "Lakeland",
+      "type": "Greyhound",
+      "distance": 500,
+      "date": "2026-03-24",
+      "time": "21:30",
+      "top": [
+        {
+          "rank": 1,
+          "name": "Mountain Peak",
+          "barrier": 3,
+          "odds": 3.6,
+          "confidence": 42.9,
+          "source": "odds",
+          "jockey": null,
+          "trainer": "Susan Miller",
+          "momentum": "\u2192 +0%"
+        },
+        {
+          "rank": 2,
+          "name": "Ocean Wave",
+          "barrier": 2,
+          "odds": 4.8,
+          "confidence": 32.2,
+          "source": "odds",
+          "jockey": null,
+          "trainer": "Jack Roberts",
+          "momentum": "\u2192 +0%"
+        },
+        {
+          "rank": 3,
+          "name": "Desert Wind",
+          "barrier": 1,
+          "odds": 6.2,
+          "confidence": 24.9,
+          "source": "odds",
+          "jockey": null,
+          "trainer": "Rose Chen",
+          "momentum": "\u2192 +0%"
+        }
+      ],
+      "field_size": 3
+    }
+  ]
+}
