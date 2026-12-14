@@ -83,6 +83,10 @@ class BettingDatabase:
     def add_competitor(self, race_id, name, comp_type, barrier, odds, position, win, place, jockey, trainer):
         conn = sqlite3.connect(self.db_path)
         c = conn.cursor()
+        c.execute('SELECT 1 FROM competitors WHERE race_id = ? AND competitor_name = ?', (race_id, name))
+        if c.fetchone():
+            conn.close()
+            return
         c.execute('''INSERT INTO competitors 
                      (race_id, competitor_name, competitor_type, barrier, odds, finishing_position, win, place, jockey_name, trainer_name)
                      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)''',

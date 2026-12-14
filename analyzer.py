@@ -24,7 +24,7 @@ class RacingAnalyzer:
             result = c.fetchone()
             conn.close()
             return result
-        except:
+        except sqlite3.Error:
             return None
     
     def calculate_predictions(self, race_competitors, track_condition: str = ''):
